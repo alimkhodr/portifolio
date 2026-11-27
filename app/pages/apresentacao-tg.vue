@@ -36,11 +36,11 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
             <span class="deck-in inline-flex w-fit items-center rounded-full px-6 py-2 text-[24px] ring ring-white/40 ring-inset" style="--i: 0">
               Tecnólogo em Banco de Dados
             </span>
-            <h1 class="deck-in mt-9 text-[128px] leading-[0.95] font-medium tracking-[-0.04em]" style="--i: 1">
-              Portfólio de API
+            <h1 class="deck-in mt-9 max-w-[13ch] text-[104px] leading-[0.98] font-medium tracking-[-0.035em]" style="--i: 1">
+              Portfólio de API e VisionData
             </h1>
-            <p class="deck-in mt-7 max-w-[36ch] text-[34px] leading-snug text-(--panel-muted)" style="--i: 2">
-              Aprendizagem por Projetos Integrados, com destaque para o VisionData.
+            <p class="deck-in mt-7 max-w-[34ch] text-[32px] leading-snug text-(--panel-muted)" style="--i: 2">
+              Aprendizagem por Projetos Integrados e uma base de conhecimento inteligente de chamados.
             </p>
           </div>
           <BrandLogo id="fatec" size="h-[260px]" class="deck-in mr-6 text-white" style="--i: 2" />
