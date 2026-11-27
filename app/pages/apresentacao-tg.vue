@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fatecPhoto, jobLogos } from '~/data/media'
+import { jobLogos } from '~/data/media'
 import { tgRepo, tgPath } from '~/data/tg/shared'
 import { apiSlides, educationStatus, presenterAge, progression, slidesPath, stackByProject, visionData as vd } from '~/data/tg/slides'
 
@@ -31,30 +31,19 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
     <!-- 1. Capa -->
     <DeckSlide section="Trabalho de Graduação" panel>
       <div class="grid h-full grid-rows-[minmax(0,1fr)_auto]">
-        <div class="grid grid-cols-[minmax(0,1fr)_600px] gap-16 pb-12">
+        <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-16 pb-12">
           <div class="flex flex-col justify-center">
-            <span class="deck-in inline-flex w-fit items-center gap-4 rounded-full py-2 pr-6 pl-4 text-[24px] ring ring-white/40 ring-inset" style="--i: 0">
-              <BrandLogo id="fatec" size="h-7" class="text-white" />
+            <span class="deck-in inline-flex w-fit items-center rounded-full px-6 py-2 text-[24px] ring ring-white/40 ring-inset" style="--i: 0">
               Tecnólogo em Banco de Dados
             </span>
-            <h1 class="deck-in mt-9 max-w-[13ch] text-[104px] leading-[0.98] font-medium tracking-[-0.035em]" style="--i: 1">
-              Portfólio de API e VisionData
+            <h1 class="deck-in mt-9 text-[128px] leading-[0.95] font-medium tracking-[-0.04em]" style="--i: 1">
+              Portfólio de API
             </h1>
-            <p class="deck-in mt-7 max-w-[34ch] text-[32px] leading-snug text-(--panel-muted)" style="--i: 2">
-              Aprendizagem por Projetos Integrados e uma base de conhecimento inteligente de chamados.
+            <p class="deck-in mt-7 max-w-[36ch] text-[34px] leading-snug text-(--panel-muted)" style="--i: 2">
+              Aprendizagem por Projetos Integrados, com destaque para o VisionData.
             </p>
           </div>
-          <figure class="deck-in flex flex-col" style="--i: 2">
-            <div class="relative min-h-0 flex-1 overflow-hidden rounded-2xl ring-1 ring-white/20">
-              <img
-                :src="fatecPhoto.src"
-                :width="fatecPhoto.width"
-                :height="fatecPhoto.height"
-                :alt="content.about.photoAlt"
-                class="absolute inset-0 size-full object-cover object-[50%_75%]"
-              >
-            </div>
-          </figure>
+          <BrandLogo id="fatec" size="h-[260px]" class="deck-in mr-6 text-white" style="--i: 2" />
         </div>
         <dl class="deck-in grid grid-cols-4 border-t border-(--panel-line)" style="--i: 3">
           <div
@@ -80,25 +69,19 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
 
     <!-- 2. Sobre mim -->
     <DeckSlide section="Apresentação">
-      <div class="grid h-full grid-cols-[440px_minmax(0,1fr)] gap-20">
+      <div class="grid h-full grid-cols-[480px_minmax(0,1fr)] gap-20">
         <div class="flex flex-col justify-center">
-          <div class="deck-in relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-default" style="--i: 0">
-            <img
-              src="/assets/hero.webp"
-              width="1254"
-              height="1254"
-              :alt="content.ui.heroImageAlt"
-              class="absolute inset-0 size-full object-cover object-[38%_35%]"
-            >
-          </div>
-          <h1 class="deck-in mt-8 text-[44px] leading-none font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
+          <h1 class="deck-in text-[76px] leading-[0.98] font-medium tracking-[-0.035em] text-highlighted" style="--i: 0">
             Ali Mohamed Khodr
           </h1>
-          <p class="deck-in mt-4 text-[26px] text-muted" style="--i: 2">
+          <p class="deck-in mt-6 text-[30px] text-muted" style="--i: 1">
             <template v-if="presenterAge">
               {{ presenterAge }} anos ·
             </template>
             {{ content.contact.city }}
+          </p>
+          <p class="deck-in mt-10 border-t border-default pt-8 text-[30px] leading-snug text-highlighted" style="--i: 2">
+            {{ content.jobItems[0]?.role }} na <span class="text-primary">{{ content.jobItems[0]?.company }}</span>
           </p>
         </div>
 
@@ -523,15 +506,6 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
             </dd>
           </div>
         </dl>
-        <!-- Crédito da foto da Fatec usada na capa (licença CC BY-SA). -->
-        <PhotoCredit
-          as="p"
-          class="mt-5 text-[16px] text-(--panel-muted)"
-          :photo="fatecPhoto"
-          place="Capa: Fatec São José dos Campos"
-          :photo-by="content.ui.photoBy"
-          :cropped="content.ui.cropped"
-        />
       </div>
     </DeckSlide>
   </Deck>
