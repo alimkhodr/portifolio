@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { jobLogos } from '~/data/media'
 import { tgRepo, tgPath } from '~/data/tg/shared'
-import { apiSlides, educationStatus, presenterAge, progression, slidesPath, stackByProject, visionData as vd } from '~/data/tg/slides'
+import { apiSlides, educationStatus, presenterAge, progression, slideRoles, slidesPath, stackByProject, visionData as vd } from '~/data/tg/slides'
 
 // Slides da apresentação do TG (cerca de 7 minutos): 1 min de apresentação pessoal,
 // 2 min das cinco primeiras APIs e 4 min do VisionData. Só em português e fora dos buscadores.
@@ -81,7 +81,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
             {{ content.contact.city }}
           </p>
           <p class="deck-in mt-10 border-t border-default pt-8 text-[30px] leading-snug text-highlighted" style="--i: 2">
-            {{ content.jobItems[0]?.role }} na <span class="text-primary">{{ content.jobItems[0]?.company }}</span>
+            {{ slideRoles.qeevoEngineer }} na <span class="text-primary">{{ content.jobItems[0]?.company }}</span>
           </p>
         </div>
 
@@ -125,7 +125,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
                   <span class="font-mono text-[20px]" :class="job.current ? 'text-primary' : 'text-muted'">{{ job.period }}</span>
                   <BrandLogo :id="jobLogos[job.id]" class="text-highlighted [zoom:1.8]" />
                 </div>
-                <span class="mt-1 text-[28px] leading-tight font-medium text-highlighted">{{ job.role }}</span>
+                <span class="mt-1 text-[28px] leading-tight font-medium text-highlighted">{{ slideRoles[job.id] }}</span>
                 <span class="text-[24px] text-muted">{{ job.company }}<template v-if="job.kind"> · {{ job.kind }}</template></span>
               </NodeCell>
             </ul>

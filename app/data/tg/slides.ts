@@ -1,6 +1,7 @@
 // Slides da apresentação do TG (só em português), em /apresentacao-tg.
 // Fontes: documento do TG, README de github.com/alimkhodr/portfolio-banco-de-dados e o código
 // dos repositórios de cada projeto (links nos comentários). Nome, período, empresa e equipe vêm de shared.ts e pt.ts.
+import type { JobId } from '~/data/shared'
 import type { TgImage, TgProjectId } from './shared'
 import { img } from './shared'
 
@@ -14,6 +15,13 @@ export const slideDownloads = {
 
 // Idade na data da apresentação, confirmada pelo Ali (faz 23 em 15/12/2026).
 export const presenterAge: number | undefined = 22
+
+// Cargos no slide "Sobre mim". Na apresentação do TG, o Ali prefere o título de desenvolvedor
+// (o site, o CV e o LinkedIn seguem com "Engenheiro de Software").
+export const slideRoles: Record<JobId, string> = {
+  qeevoEngineer: 'Desenvolvedor Full Stack',
+  aptiv: 'Desenvolvedor de Software'
+}
 
 // Situação de cada curso no slide "Sobre mim", sem datas, na ordem de about.education:
 // UNIFEOB (diploma), Fatec (TG em 2026), ETEC (fev 2019 a dez 2021) e CNA (ainda cursando).
