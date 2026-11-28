@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { jobLogos } from '~/data/media'
 import { tgRepo, tgPath } from '~/data/tg/shared'
-import { apiSlides, educationStatus, presenterAge, progression, slideRoles, slidesPath, stackByProject, visionData as vd } from '~/data/tg/slides'
+import { apiSlides, educationStatus, myVisionData as my, presenterAge, progression, slideRoles, slidesPath, stackByProject, visionData as vd } from '~/data/tg/slides'
 
 // Slides da apresentação do TG (cerca de 7 minutos): 1 min de apresentação pessoal,
 // 2 min das cinco primeiras APIs e 4 min do VisionData. Só em português e fora dos buscadores.
@@ -388,71 +388,110 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
       </div>
     </DeckSlide>
 
-    <!-- 16. Minha parte: autenticação e controle de acesso -->
+    <!-- 16. Minha parte: autenticação de ponta a ponta -->
     <DeckSlide section="VisionData · minha parte">
-      <div class="grid h-full grid-cols-[minmax(0,640px)_minmax(0,1fr)] gap-[72px]">
-        <div class="flex flex-col justify-center">
-          <span class="deck-in w-fit" :class="mine" style="--i: 0">Minha parte</span>
-          <h2 class="deck-in mt-6" :class="title" style="--i: 1">
-            Autenticação e <span class="text-primary">controle de acesso</span>
+      <div class="flex h-full flex-col justify-center">
+        <div class="flex items-center gap-5">
+          <span class="deck-in" :class="mine" style="--i: 0">Minha parte</span>
+          <h2 class="deck-in text-[56px] leading-none font-medium tracking-[-0.03em] text-highlighted" style="--i: 0">
+            Autenticação de ponta a ponta
           </h2>
-          <ul class="mt-10 space-y-5">
-            <li
-              v-for="(item, position) in [
-                'Sessão no servidor, com rotas de login, logout e dados do usuário',
-                'Login com conta Microsoft por OAuth, com rota de servidor própria',
-                'Acesso por perfil: páginas restritas a usuários autenticados e a administradores'
-              ]"
-              :key="item"
-              class="deck-in flex gap-5 text-[30px] leading-snug text-highlighted"
-              :style="{ '--i': 2 + position }"
-            >
-              <span class="mt-[0.5em] size-3 shrink-0 bg-primary" aria-hidden="true" />
-              {{ item }}
-            </li>
-          </ul>
         </div>
-        <div class="relative flex min-w-0 items-center">
-          <div class="deck-in w-full pb-[190px]" style="--i: 2">
-            <DeckShot :image="vd.authFlow" alt="Fluxo de autenticação entre servidor, token e aplicação" frame="aspect-[1046/611]" class="shadow-2xl shadow-black/20" />
-          </div>
-          <div class="deck-in absolute right-[-24px] bottom-0 w-[56%]" style="--i: 4">
-            <DeckVideo v-bind="vd.videos.login" label="Login com conta Microsoft no VisionData" class="shadow-2xl shadow-black/30" />
-          </div>
+        <ol class="node-grid mt-10 grid-cols-4">
+          <NodeCell
+            v-for="(item, position) in my.layers"
+            :key="item.layer"
+            as="li"
+            class="deck-in flex flex-col gap-2 p-6"
+            :class="{ 'opacity-70': !item.mine }"
+            :style="{ '--i': 1 + position }"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-mono text-[18px] text-primary">{{ String(position + 1).padStart(2, '0') }} · {{ item.tech }}</span>
+              <span v-if="!item.mine" :class="team" class="text-[16px]!">Equipe</span>
+            </div>
+            <span class="text-[28px] leading-tight font-medium text-highlighted">{{ item.layer }}</span>
+            <span class="text-[21px] leading-snug text-muted">{{ item.text }}</span>
+          </NodeCell>
+        </ol>
+        <div class="mt-8 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-8">
+          <DeckCode :lines="my.loginCode" caption="Rota de servidor do login (trecho simplificado)" class="deck-in" style="--i: 5" />
+          <DeckCode :lines="my.adminCode" caption="Middleware da gestão de usuários" class="deck-in" style="--i: 6" />
         </div>
       </div>
     </DeckSlide>
 
-    <!-- 17. Minha parte: usuários e direito de eliminação -->
+    <!-- 17. Minha parte: usuários, senha e eliminação -->
     <DeckSlide section="VisionData · minha parte">
-      <div class="grid h-full grid-cols-[minmax(0,1fr)_1120px] items-center gap-16">
+      <div class="grid h-full grid-cols-[minmax(0,1fr)_960px] items-center gap-14">
         <div>
           <span class="deck-in" :class="mine" style="--i: 0">Minha parte</span>
-          <h2 class="deck-in mt-6 text-[56px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
-            Usuários e direito de eliminação
+          <h2 class="deck-in mt-6 text-[52px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
+            Usuários, senha e direito de eliminação
           </h2>
-          <ul class="mt-8 space-y-4">
-            <li
-              v-for="(item, position) in [
-                'Gestão de usuários: listar, editar e excluir contas',
-                'O próprio usuário troca a senha ou exclui a conta, como prevê a LGPD'
-              ]"
-              :key="item"
-              class="deck-in flex gap-4 text-[26px] leading-snug text-highlighted"
+          <p class="deck-in mt-4 text-[22px] leading-snug text-muted" style="--i: 1">
+            Telas em Nuxt ligadas a estes endpoints da API em Go, sempre com o token da sessão:
+          </p>
+          <ul class="node-grid mt-6 grid-cols-1">
+            <NodeCell
+              v-for="(item, position) in my.endpoints"
+              :key="item.method + item.path"
+              as="li"
+              class="deck-in grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-0.5 px-5 py-3"
               :style="{ '--i': 2 + position }"
             >
-              <span class="mt-[0.5em] size-2.5 shrink-0 bg-primary" aria-hidden="true" />
-              {{ item }}
-            </li>
+              <span class="font-mono text-[18px] font-medium text-primary">{{ item.method }}</span>
+              <span class="font-mono text-[20px] text-highlighted">{{ item.path }}</span>
+              <span class="col-start-2 text-[18px] text-muted">{{ item.use }}</span>
+            </NodeCell>
           </ul>
         </div>
         <div class="deck-in" style="--i: 2">
           <DeckVideo v-bind="vd.videos.users" label="Gestão de usuários no VisionData" />
+          <p class="mt-4 text-[20px] text-muted">
+            No back, a exclusão anonimiza os dados e registra a conta no banco LGPD (equipe).
+          </p>
         </div>
       </div>
     </DeckSlide>
 
-    <!-- 18. Considerações finais -->
+    <!-- 18. Além da minha parte -->
+    <DeckSlide section="VisionData · minha parte">
+      <div class="grid h-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-14">
+        <div>
+          <h2 class="deck-in" :class="title" style="--i: 0">
+            Além da <span class="text-primary">minha parte</span>.
+          </h2>
+          <ul class="node-grid mt-10 grid-cols-1">
+            <NodeCell
+              v-for="(item, position) in my.extras"
+              :key="item.title"
+              as="li"
+              class="deck-in flex flex-col gap-1.5 p-6"
+              :style="{ '--i': 1 + position }"
+            >
+              <span class="font-mono text-[18px] text-primary">{{ item.meta }}</span>
+              <span class="text-[28px] font-medium text-highlighted">{{ item.title }}</span>
+              <span class="text-[21px] leading-snug text-muted">{{ item.text }}</span>
+            </NodeCell>
+          </ul>
+        </div>
+        <figure class="deck-in" style="--i: 2">
+          <img
+            :src="vd.videos.dashboards.poster"
+            width="1600"
+            height="824"
+            alt="Painel do VisionData com tickets por prioridade, tag e categoria"
+            class="w-full rounded-xl shadow-2xl ring-1 shadow-black/20 ring-default"
+          >
+          <figcaption class="mt-4 text-[20px] text-muted">
+            Os painéis partiram da primeira versão do front, que fiz no PR #6.
+          </figcaption>
+        </figure>
+      </div>
+    </DeckSlide>
+
+    <!-- 19. Considerações finais -->
     <DeckSlide section="Conclusão">
       <div class="flex h-full flex-col justify-center">
         <h2 class="deck-in" :class="title" style="--i: 0">
@@ -477,7 +516,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
       </div>
     </DeckSlide>
 
-    <!-- 19. Obrigado -->
+    <!-- 20. Obrigado -->
     <DeckSlide section="Conclusão" panel>
       <div class="flex h-full flex-col justify-between">
         <div>

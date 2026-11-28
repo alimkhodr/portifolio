@@ -149,11 +149,9 @@ export const stackByProject: Record<TgProjectId, string> = {
 // VisionData-6Sem2025Server e ODBC Driver 17 for SQL Server no ETL), não Oracle como diz o README.
 export const visionData = {
   dw: img('visiondata-dw', 647, 680, { fit: 'contain', bg: '#2f2f2f' }),
-  authFlow: img('visiondata-auth', 1046, 611, { fit: 'contain', bg: '#ffffff' }),
   videos: {
     search: { src: '/assets/tg/video/visiondata-search.mp4', poster: '/assets/tg/video/visiondata-search.webp', width: 1600, height: 824 },
     dashboards: { src: '/assets/tg/video/visiondata-dashboards.mp4', poster: '/assets/tg/video/visiondata-dashboards.webp', width: 1600, height: 824 },
-    login: { src: '/assets/tg/video/visiondata-login.mp4', poster: '/assets/tg/video/visiondata-login.webp', width: 1200, height: 590 },
     users: { src: '/assets/tg/video/visiondata-users.mp4', poster: '/assets/tg/video/visiondata-users.webp', width: 1600, height: 788 }
   },
   problem: 'A Pro4tech tinha um grande volume de chamados de suporte antigos e desorganizados. A equipe perdia tempo procurando soluções para problemas já resolvidos, e a gestão não conseguia extrair indicadores desse histórico.',
@@ -222,8 +220,57 @@ export const visionData = {
     { title: 'Logs', text: 'Acessos com IP, navegador e resultado; logs da aplicação no Elasticsearch', mine: false },
     { title: 'Anonimização', text: 'Na exclusão, nome, e-mail e senha viram valores aleatórios, e o id da conta fica no banco LGPD', mine: false },
     { title: 'Backup', text: 'Backup comprimido do DW; depois de restaurar, uma procedure reconcilia o DW com o banco LGPD', mine: false },
-    { title: 'Perfis de acesso', text: 'Páginas restritas a usuários autenticados e a administradores', mine: true },
+    { title: 'Perfis de acesso', text: 'Páginas só para quem está logado e, na gestão de usuários, só para administradores e gestores', mine: true },
     { title: 'Eliminação', text: 'O próprio usuário troca a senha ou exclui a conta pela página de perfil', mine: true }
+  ]
+}
+
+// Minha parte no VisionData, da tela à API. Fonte: commits de alimkhodr em iNineBD/VisionData-6Sem2025Front
+// (f48361c login e sessão, fb4c5e8 e d30860d Microsoft, 75e9dc6 usuários e middleware admin,
+// cbfcfbb perfil, troca de senha e exclusão) e o PR #6 (primeira versão dos painéis e chamados).
+export const myVisionData = {
+  layers: [
+    { layer: 'Tela', tech: 'Nuxt', text: 'Login com e-mail e senha ou com Microsoft, e página de retorno', mine: true },
+    { layer: 'Rota de servidor', tech: 'Nuxt (Nitro)', text: 'Chama a API em Go e grava a sessão do usuário em cookie criptografado', mine: true },
+    { layer: 'API', tech: 'Go', text: 'Valida as credenciais e devolve o token de acesso', mine: false },
+    { layer: 'Acesso', tech: 'Middlewares', text: 'Páginas só para quem está logado; gestão só para ADMIN e MANAGER; token em toda chamada à API', mine: true }
+  ],
+  // server/api/login.post.ts (trecho simplificado: o original mapeia campo a campo e trata erros).
+  loginCode: [
+    'export default defineEventHandler(async (event) => {',
+    '  const { email, password } = await readBody(event)',
+    '  const res = await $fetch(`${apiServer}/auth/login`, {',
+    '    method: \'POST\', body: { email, password }',
+    '  })',
+    '  await setUserSession(event, {',
+    '    user: res.data.user, token: res.data.token',
+    '  })',
+    '})'
+  ],
+  // app/middleware/admin.ts, como está no commit 75e9dc6.
+  adminCode: [
+    'export default defineNuxtRouteMiddleware(() => {',
+    '  const { user } = useAuth()',
+    '  if (!user.value || (user.value.userType !== \'ADMIN\'',
+    '      && user.value.userType !== \'MANAGER\')) {',
+    '    return navigateTo(\'/\')',
+    '  }',
+    '})'
+  ],
+  // app/services/use-server.ts: chamadas à API em Go que eu integrei (75e9dc6 e cbfcfbb).
+  endpoints: [
+    { method: 'GET', path: '/users', use: 'Lista paginada de usuários' },
+    { method: 'PUT', path: '/users/:id', use: 'Edição de usuário' },
+    { method: 'DELETE', path: '/users/:id', use: 'Exclusão pelo administrador ou gestor' },
+    { method: 'POST', path: '/auth/change-password', use: 'Troca de senha no perfil' },
+    { method: 'DELETE', path: '/auth/delete-account', use: 'Exclusão da própria conta (LGPD)' }
+  ],
+  // PR #6 (merge em 28/09/2025, 10 commits, 24 arquivos); reviews aprovados nos PRs #1, #2 e #11;
+  // busca no GitHub: 19 PRs abertos e 7 revisados por alimkhodr na organização iNineBD.
+  extras: [
+    { title: 'Primeira versão do front', text: 'Painéis com gráficos de barras, rosca e números, tela e cards de chamados, layout e funções de acesso à API', meta: 'PR #6 · 10 commits · 24 arquivos' },
+    { title: 'Revisão de código', text: 'Revisei e aprovei os PRs de CI/CD, de pre-commit e da unificação dos gráficos', meta: '3 PRs revisados no VisionData' },
+    { title: 'Nos outros projetos', text: 'Track: principal responsável pelo front e testes de integração do login em Go. GeoTrack: mapa, filtros e rotas', meta: '19 PRs abertos e 7 revisados na iNineBD' }
   ]
 }
 
