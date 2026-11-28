@@ -321,8 +321,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
     <DeckSlide section="VisionData">
       <div class="grid h-full grid-cols-[minmax(0,1fr)_1180px] items-center gap-14">
         <div>
-          <span class="deck-in" :class="team" style="--i: 0">Equipe</span>
-          <h2 class="deck-in mt-6 text-[54px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
+          <h2 class="deck-in text-[54px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
             Busca de chamados no Elasticsearch
           </h2>
           <ul class="mt-8 space-y-4">
@@ -347,8 +346,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
     <DeckSlide section="VisionData">
       <div class="grid h-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-14">
         <div>
-          <span class="deck-in" :class="team" style="--i: 0">Equipe</span>
-          <h2 class="deck-in mt-6 text-[54px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
+          <h2 class="deck-in text-[54px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
             Indicadores e previsões
           </h2>
           <p class="deck-in mt-5 text-[24px] leading-snug text-muted" style="--i: 2">
@@ -388,7 +386,36 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
       </div>
     </DeckSlide>
 
-    <!-- 16. Minha parte: autenticação de ponta a ponta -->
+    <!-- 16. Minha parte: painéis e busca de chamados -->
+    <DeckSlide section="VisionData · minha parte">
+      <div class="flex h-full flex-col justify-center">
+        <div class="flex items-center gap-5">
+          <span class="deck-in" :class="mine" style="--i: 0">Minha parte</span>
+          <h2 class="deck-in text-[56px] leading-none font-medium tracking-[-0.03em] text-highlighted" style="--i: 0">
+            Painéis e busca de chamados
+          </h2>
+        </div>
+        <ul class="node-grid mt-10 grid-cols-2">
+          <NodeCell
+            v-for="(item, position) in my.product"
+            :key="item.side"
+            as="li"
+            class="deck-in flex flex-col gap-2 p-7"
+            :style="{ '--i': 1 + position }"
+          >
+            <span class="font-mono text-[18px] text-primary">{{ item.tech }}</span>
+            <span class="text-[30px] leading-tight font-medium text-highlighted">{{ item.side }}</span>
+            <span class="text-[22px] leading-snug text-muted">{{ item.text }}</span>
+          </NodeCell>
+        </ul>
+        <div class="mt-8 grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-8">
+          <DeckCode :lines="my.searchCode" caption="Nuxt: busca enquanto a pessoa digita" class="deck-in" style="--i: 3" />
+          <DeckCode :lines="my.esCode" caption="Go: consulta no Elasticsearch (trecho)" class="deck-in" style="--i: 4" />
+        </div>
+      </div>
+    </DeckSlide>
+
+    <!-- 17. Minha parte: autenticação de ponta a ponta -->
     <DeckSlide section="VisionData · minha parte">
       <div class="flex h-full flex-col justify-center">
         <div class="flex items-center gap-5">
@@ -417,7 +444,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
       </div>
     </DeckSlide>
 
-    <!-- 17. Minha parte: consentimento LGPD -->
+    <!-- 18. Minha parte: consentimento LGPD -->
     <DeckSlide section="VisionData · minha parte">
       <div class="grid h-full grid-cols-[minmax(0,1fr)_960px] items-center gap-14">
         <div>
@@ -447,7 +474,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
       </div>
     </DeckSlide>
 
-    <!-- 18. Minha parte: usuários, senha e eliminação -->
+    <!-- 19. Minha parte: usuários, senha e eliminação -->
     <DeckSlide section="VisionData · minha parte">
       <div class="grid h-full grid-cols-[minmax(0,1fr)_900px] items-center gap-12">
         <div>
@@ -479,42 +506,6 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
             <DeckVideo v-bind="vd.videos.users" label="Gestão de usuários no VisionData" />
           </div>
         </div>
-      </div>
-    </DeckSlide>
-
-    <!-- 19. Além da minha parte -->
-    <DeckSlide section="VisionData · minha parte">
-      <div class="grid h-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-14">
-        <div>
-          <h2 class="deck-in" :class="title" style="--i: 0">
-            Além da <span class="text-primary">minha parte</span>.
-          </h2>
-          <ul class="node-grid mt-10 grid-cols-1">
-            <NodeCell
-              v-for="(item, position) in my.extras"
-              :key="item.title"
-              as="li"
-              class="deck-in flex flex-col gap-1.5 p-6"
-              :style="{ '--i': 1 + position }"
-            >
-              <span class="font-mono text-[18px] text-primary">{{ item.meta }}</span>
-              <span class="text-[28px] font-medium text-highlighted">{{ item.title }}</span>
-              <span class="text-[21px] leading-snug text-muted">{{ item.text }}</span>
-            </NodeCell>
-          </ul>
-        </div>
-        <figure class="deck-in" style="--i: 2">
-          <img
-            :src="vd.videos.dashboards.poster"
-            width="1600"
-            height="824"
-            alt="Painel do VisionData com tickets por prioridade, tag e categoria"
-            class="w-full rounded-xl shadow-2xl ring-1 shadow-black/20 ring-default"
-          >
-          <figcaption class="mt-4 text-[20px] text-muted">
-            Os painéis partiram da primeira versão do front, que fiz no PR #6.
-          </figcaption>
-        </figure>
       </div>
     </DeckSlide>
 

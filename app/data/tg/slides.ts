@@ -262,6 +262,32 @@ export const myVisionData = {
     '  return token.SignedString([]byte(jwtKey))',
     '}'
   ],
+  // Painéis e busca de chamados. Front: PR #6 (app/pages/index.vue, app/pages/tickets.vue, use-server.ts).
+  // Back em Go: relato do Ali; código de internal/service/metrics/tickets.go e internal/repositories/elsearch/build_tickets.go.
+  product: [
+    { side: 'Front', tech: 'Nuxt', text: 'Painéis por prioridade, tag, categoria, departamento e canal; busca que espera 500 ms depois da digitação, com paginação e detalhe do chamado' },
+    { side: 'Back', tech: 'Go', text: 'GET /metrics/tickets soma os indicadores no Data Warehouse (SQL Server); GET /tickets/query monta a busca no Elasticsearch' }
+  ],
+  // app/pages/tickets.vue (PR #6), como está no repositório.
+  searchCode: [
+    'watch(search, (newValue) => {',
+    '  if (searchTimeout) clearTimeout(searchTimeout)',
+    '  searchTimeout = setTimeout(() => {',
+    '    page.value = 1',
+    '    fetchTickets(newValue)',
+    '  }, 500)',
+    '})'
+  ],
+  // internal/repositories/elsearch/build_tickets.go, buildSearchQuery (trecho).
+  esCode: [
+    '"multi_match": map[string]interface{}{',
+    '  "query":  query,',
+    '  "fields": []string{"title^3", "description^2", "search_text^2", ...},',
+    '  "type":   "best_fields",',
+    '  "fuzziness": "AUTO",',
+    '  "minimum_should_match": "2",',
+    '},'
+  ],
   // Consentimento: Database/V3.sql (índice) e internal/service/terms/consents.go (itens obrigatórios).
   consent: [
     'Termo de uso versionado, com itens obrigatórios e opcionais',
@@ -291,13 +317,6 @@ export const myVisionData = {
     '  "PasswordHash": uuid.New().String() + "@deleted.local",',
     '})',
     's.db_bkp.Table("dbo.Log_LGPD").Create(map[string]interface{}{"UserId": id})'
-  ],
-  // PR #6 (merge em 28/09/2025, 10 commits, 24 arquivos); reviews aprovados nos PRs #1, #2 e #11;
-  // busca no GitHub: 19 PRs abertos e 7 revisados por alimkhodr na organização iNineBD.
-  extras: [
-    { title: 'Primeira versão do front', text: 'Painéis com gráficos de barras, rosca e números, tela e cards de chamados, layout e funções de acesso à API', meta: 'PR #6 · 10 commits · 24 arquivos' },
-    { title: 'Revisão de código', text: 'Revisei e aprovei os PRs de CI/CD, de pre-commit e da unificação dos gráficos', meta: '3 PRs revisados no VisionData' },
-    { title: 'Nos outros projetos', text: 'Track: principal responsável pelo front e testes de integração do login em Go. GeoTrack: mapa, filtros e rotas', meta: '19 PRs abertos e 7 revisados na iNineBD' }
   ]
 }
 
