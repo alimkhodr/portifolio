@@ -5,7 +5,8 @@ const props = defineProps<{ lines: string[], caption?: string }>()
 // SQL em maiúsculas e TypeScript em minúsculas, então as duas listas não se confundem.
 const keywords = ['SELECT', 'FROM', 'JOIN', 'ON', 'WHERE', 'GROUP BY', 'ORDER BY', 'AVG', 'DATEDIFF', 'MERGE', 'USING', 'AS',
   'WHEN', 'MATCHED', 'NOT', 'BY', 'THEN', 'UPDATE', 'SET', 'INSERT', 'PARTITION', 'RANGE', 'INTERVAL', 'SUBPARTITION', 'LIST',
-  'export', 'default', 'const', 'async', 'await', 'return', 'if']
+  'CREATE', 'UNIQUE', 'NONCLUSTERED', 'INDEX',
+  'export', 'default', 'const', 'async', 'await', 'return', 'if', 'func']
 const keywordSet = new Set(keywords)
 // O grupo de captura faz o split manter as palavras-chave como partes próprias.
 const splitter = new RegExp(`\\b(${keywords.join('|')})\\b`)

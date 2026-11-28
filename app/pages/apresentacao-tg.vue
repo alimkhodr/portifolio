@@ -193,7 +193,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
             v-for="fact in [
               { label: 'Empresa parceira', value: 'Pro4tech' },
               { label: 'Equipe', value: 'iNineBD' },
-              { label: 'Meu papel', value: 'Autenticação, controle de acesso e gestão de usuários' }
+              { label: 'Meu papel', value: 'Autenticação, usuários e LGPD, da tela à API em Go' }
             ]"
             :key="fact.label"
             class="grid content-start gap-1.5 border-(--panel-line) pt-7 pr-8 not-first:border-l not-first:pl-8"
@@ -403,59 +403,86 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
             :key="item.layer"
             as="li"
             class="deck-in flex flex-col gap-2 p-6"
-            :class="{ 'opacity-70': !item.mine }"
             :style="{ '--i': 1 + position }"
           >
-            <div class="flex items-center justify-between gap-3">
-              <span class="font-mono text-[18px] text-primary">{{ String(position + 1).padStart(2, '0') }} · {{ item.tech }}</span>
-              <span v-if="!item.mine" :class="team" class="text-[16px]!">Equipe</span>
-            </div>
+            <span class="font-mono text-[18px] text-primary">{{ String(position + 1).padStart(2, '0') }} · {{ item.tech }}</span>
             <span class="text-[28px] leading-tight font-medium text-highlighted">{{ item.layer }}</span>
             <span class="text-[21px] leading-snug text-muted">{{ item.text }}</span>
           </NodeCell>
         </ol>
-        <div class="mt-8 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-8">
-          <DeckCode :lines="my.loginCode" caption="Rota de servidor do login (trecho simplificado)" class="deck-in" style="--i: 5" />
-          <DeckCode :lines="my.adminCode" caption="Middleware da gestão de usuários" class="deck-in" style="--i: 6" />
+        <div class="mt-8 grid grid-cols-2 gap-8">
+          <DeckCode :lines="my.loginCode" caption="Nuxt: rota de servidor do login (trecho simplificado)" class="deck-in" style="--i: 5" />
+          <DeckCode :lines="my.jwtCode" caption="Go: geração do JWT" class="deck-in" style="--i: 6" />
         </div>
       </div>
     </DeckSlide>
 
-    <!-- 17. Minha parte: usuários, senha e eliminação -->
+    <!-- 17. Minha parte: consentimento LGPD -->
     <DeckSlide section="VisionData · minha parte">
       <div class="grid h-full grid-cols-[minmax(0,1fr)_960px] items-center gap-14">
         <div>
           <span class="deck-in" :class="mine" style="--i: 0">Minha parte</span>
           <h2 class="deck-in mt-6 text-[52px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
+            Consentimento conforme a LGPD
+          </h2>
+          <ul class="mt-7 space-y-3">
+            <li
+              v-for="(item, position) in my.consent"
+              :key="item"
+              class="deck-in flex gap-4 text-[23px] leading-snug text-highlighted"
+              :style="{ '--i': 2 + position }"
+            >
+              <span class="mt-[0.5em] size-2.5 shrink-0 bg-primary" aria-hidden="true" />
+              {{ item }}
+            </li>
+          </ul>
+          <DeckCode :lines="my.consentCode" caption="SQL Server: um aceite ativo por usuário e termo" class="deck-in mt-7" style="--i: 6" />
+        </div>
+        <div class="deck-in" style="--i: 2">
+          <DeckVideo v-bind="vd.videos.login" label="Login com Microsoft e aceite do termo no VisionData" />
+          <p class="mt-4 text-[20px] text-muted">
+            Login com Microsoft e, em seguida, o aceite dos itens obrigatórios do termo.
+          </p>
+        </div>
+      </div>
+    </DeckSlide>
+
+    <!-- 18. Minha parte: usuários, senha e eliminação -->
+    <DeckSlide section="VisionData · minha parte">
+      <div class="grid h-full grid-cols-[minmax(0,1fr)_900px] items-center gap-12">
+        <div>
+          <span class="deck-in" :class="mine" style="--i: 0">Minha parte</span>
+          <h2 class="deck-in mt-6 text-[50px] leading-[1.04] font-medium tracking-[-0.03em] text-highlighted" style="--i: 1">
             Usuários, senha e direito de eliminação
           </h2>
-          <p class="deck-in mt-4 text-[22px] leading-snug text-muted" style="--i: 1">
-            Telas em Nuxt ligadas a estes endpoints da API em Go, sempre com o token da sessão:
+          <p class="deck-in mt-4 text-[21px] leading-snug text-muted" style="--i: 1">
+            Rotas da API em Go com o nível de acesso de cada uma, e as telas em Nuxt que as usam:
           </p>
           <ul class="node-grid mt-6 grid-cols-1">
             <NodeCell
               v-for="(item, position) in my.endpoints"
               :key="item.method + item.path"
               as="li"
-              class="deck-in grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-0.5 px-5 py-3"
+              class="deck-in grid grid-cols-[88px_minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 px-5 py-3"
               :style="{ '--i': 2 + position }"
             >
               <span class="font-mono text-[18px] font-medium text-primary">{{ item.method }}</span>
-              <span class="font-mono text-[20px] text-highlighted">{{ item.path }}</span>
-              <span class="col-start-2 text-[18px] text-muted">{{ item.use }}</span>
+              <span class="font-mono text-[19px] text-highlighted">{{ item.path }}</span>
+              <span class="font-mono text-[15px] text-muted">{{ item.access }}</span>
+              <span class="col-span-2 col-start-2 text-[17px] text-muted">{{ item.use }}</span>
             </NodeCell>
           </ul>
         </div>
-        <div class="deck-in" style="--i: 2">
-          <DeckVideo v-bind="vd.videos.users" label="Gestão de usuários no VisionData" />
-          <p class="mt-4 text-[20px] text-muted">
-            No back, a exclusão anonimiza os dados e registra a conta no banco LGPD (equipe).
-          </p>
+        <div class="flex flex-col gap-6">
+          <DeckCode :lines="my.deleteCode" caption="Go: exclusão anonimiza a conta e registra no banco LGPD" class="deck-in [&_pre]:text-[17px]" style="--i: 3" />
+          <div class="deck-in" style="--i: 4">
+            <DeckVideo v-bind="vd.videos.users" label="Gestão de usuários no VisionData" />
+          </div>
         </div>
       </div>
     </DeckSlide>
 
-    <!-- 18. Além da minha parte -->
+    <!-- 19. Além da minha parte -->
     <DeckSlide section="VisionData · minha parte">
       <div class="grid h-full grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-14">
         <div>
@@ -491,7 +518,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
       </div>
     </DeckSlide>
 
-    <!-- 19. Considerações finais -->
+    <!-- 20. Considerações finais -->
     <DeckSlide section="Conclusão">
       <div class="flex h-full flex-col justify-center">
         <h2 class="deck-in" :class="title" style="--i: 0">
@@ -516,7 +543,7 @@ const label = 'font-mono text-[22px] tracking-[0.06em] text-muted uppercase'
       </div>
     </DeckSlide>
 
-    <!-- 20. Obrigado -->
+    <!-- 21. Obrigado -->
     <DeckSlide section="Conclusão" panel>
       <div class="flex h-full flex-col justify-between">
         <div>

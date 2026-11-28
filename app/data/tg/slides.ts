@@ -152,6 +152,7 @@ export const visionData = {
   videos: {
     search: { src: '/assets/tg/video/visiondata-search.mp4', poster: '/assets/tg/video/visiondata-search.webp', width: 1600, height: 824 },
     dashboards: { src: '/assets/tg/video/visiondata-dashboards.mp4', poster: '/assets/tg/video/visiondata-dashboards.webp', width: 1600, height: 824 },
+    login: { src: '/assets/tg/video/visiondata-login.mp4', poster: '/assets/tg/video/visiondata-login.webp', width: 1200, height: 590 },
     users: { src: '/assets/tg/video/visiondata-users.mp4', poster: '/assets/tg/video/visiondata-users.webp', width: 1600, height: 788 }
   },
   problem: 'A Pro4tech tinha um grande volume de chamados de suporte antigos e desorganizados. A equipe perdia tempo procurando soluções para problemas já resolvidos, e a gestão não conseguia extrair indicadores desse histórico.',
@@ -216,24 +217,25 @@ export const visionData = {
   // mine: o que foi feito por mim; o resto é da equipe.
   // V3.sql (índice único filtrado e UserAuthLogs), users.go (DeleteUser), Backup/backup_sgbd.sh e restaurar_lgpd.sh.
   lgpd: [
-    { title: 'Consentimento', text: 'Termos versionados; um índice único filtrado permite só um aceite ativo por termo', mine: false },
+    { title: 'Consentimento', text: 'Termos versionados; um índice único filtrado permite só um aceite ativo por termo', mine: true },
     { title: 'Logs', text: 'Acessos com IP, navegador e resultado; logs da aplicação no Elasticsearch', mine: false },
-    { title: 'Anonimização', text: 'Na exclusão, nome, e-mail e senha viram valores aleatórios, e o id da conta fica no banco LGPD', mine: false },
+    { title: 'Anonimização', text: 'Na exclusão, nome, e-mail e senha viram valores aleatórios, e o id da conta fica no banco LGPD', mine: true },
     { title: 'Backup', text: 'Backup comprimido do DW; depois de restaurar, uma procedure reconcilia o DW com o banco LGPD', mine: false },
-    { title: 'Perfis de acesso', text: 'Páginas só para quem está logado e, na gestão de usuários, só para administradores e gestores', mine: true },
+    { title: 'Perfis de acesso', text: 'Rotas da API por nível (ADMIN, MANAGER e SUPPORT) e páginas protegidas por middleware', mine: true },
     { title: 'Eliminação', text: 'O próprio usuário troca a senha ou exclui a conta pela página de perfil', mine: true }
   ]
 }
 
-// Minha parte no VisionData, da tela à API. Fonte: commits de alimkhodr em iNineBD/VisionData-6Sem2025Front
-// (f48361c login e sessão, fb4c5e8 e d30860d Microsoft, 75e9dc6 usuários e middleware admin,
-// cbfcfbb perfil, troca de senha e exclusão) e o PR #6 (primeira versão dos painéis e chamados).
+// Minha parte no VisionData, da tela ao banco. Front: commits de alimkhodr em iNineBD/VisionData-6Sem2025Front
+// (f48361c login e sessão, fb4c5e8 e d30860d Microsoft, 75e9dc6 usuários e middleware admin, cbfcfbb perfil).
+// Back em Go (iNineBD/VisionData-6Sem2025Server) e desenho da LGPD: relato do Ali, que trabalhou nessas
+// partes sem que todos os commits saíssem com o nome dele. Trechos de código copiados dos repositórios.
 export const myVisionData = {
   layers: [
-    { layer: 'Tela', tech: 'Nuxt', text: 'Login com e-mail e senha ou com Microsoft, e página de retorno', mine: true },
-    { layer: 'Rota de servidor', tech: 'Nuxt (Nitro)', text: 'Chama a API em Go e grava a sessão do usuário em cookie criptografado', mine: true },
-    { layer: 'API', tech: 'Go', text: 'Valida as credenciais e devolve o token de acesso', mine: false },
-    { layer: 'Acesso', tech: 'Middlewares', text: 'Páginas só para quem está logado; gestão só para ADMIN e MANAGER; token em toda chamada à API', mine: true }
+    { layer: 'Tela', tech: 'Nuxt', text: 'Login com e-mail e senha ou com Microsoft, aceite do termo e página de retorno' },
+    { layer: 'Rota de servidor', tech: 'Nuxt (Nitro)', text: 'Chama a API em Go e grava a sessão do usuário em cookie criptografado' },
+    { layer: 'API', tech: 'Go (Gin)', text: 'Login, OAuth com Microsoft e JWT assinado (HS256) que expira em 1 hora' },
+    { layer: 'Acesso', tech: 'Go e Nuxt', text: 'Rotas por nível: ADMIN, MANAGER e SUPPORT; páginas protegidas por middleware' }
   ],
   // server/api/login.post.ts (trecho simplificado: o original mapeia campo a campo e trata erros).
   loginCode: [
@@ -247,23 +249,48 @@ export const myVisionData = {
     '  })',
     '})'
   ],
-  // app/middleware/admin.ts, como está no commit 75e9dc6.
-  adminCode: [
-    'export default defineNuxtRouteMiddleware(() => {',
-    '  const { user } = useAuth()',
-    '  if (!user.value || (user.value.userType !== \'ADMIN\'',
-    '      && user.value.userType !== \'MANAGER\')) {',
-    '    return navigateTo(\'/\')',
+  // internal/middleware/jwt.go, GenerateJWT.
+  jwtCode: [
+    'func GenerateJWT(userID int64, email string,',
+    '  role int64) (string, error) {',
+    '  jwtKey := os.Getenv("JWT_SECRET")',
+    '  claims := jwt.MapClaims{',
+    '    "user_id": userID, "email": email, "role": role,',
+    '    "exp": time.Now().Add(1 * time.Hour).Unix(),',
     '  }',
-    '})'
+    '  token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)',
+    '  return token.SignedString([]byte(jwtKey))',
+    '}'
   ],
-  // app/services/use-server.ts: chamadas à API em Go que eu integrei (75e9dc6 e cbfcfbb).
+  // Consentimento: Database/V3.sql (índice) e internal/service/terms/consents.go (itens obrigatórios).
+  consent: [
+    'Termo de uso versionado, com itens obrigatórios e opcionais',
+    'No primeiro acesso, o usuário aceita o termo antes de entrar',
+    'A API recusa o aceite sem os itens obrigatórios',
+    'Cada aceite guarda IP, navegador e a data de revogação'
+  ],
+  consentCode: [
+    'CREATE UNIQUE NONCLUSTERED INDEX',
+    '  UNQ_UserTermConsents_Active',
+    '  ON DW.dbo.UserTermConsents (UserId ASC, TermId ASC)',
+    '  WHERE ([IsActive] = (1))'
+  ],
+  // internal/routes/routes.go: rota, nível de acesso e uso na tela.
   endpoints: [
-    { method: 'GET', path: '/users', use: 'Lista paginada de usuários' },
-    { method: 'PUT', path: '/users/:id', use: 'Edição de usuário' },
-    { method: 'DELETE', path: '/users/:id', use: 'Exclusão pelo administrador ou gestor' },
-    { method: 'POST', path: '/auth/change-password', use: 'Troca de senha no perfil' },
-    { method: 'DELETE', path: '/auth/delete-account', use: 'Exclusão da própria conta (LGPD)' }
+    { method: 'GET', path: '/users', access: 'ADMIN e MANAGER', use: 'Lista paginada de usuários' },
+    { method: 'PUT', path: '/users/:id', access: 'ADMIN e MANAGER', use: 'Edição de usuário' },
+    { method: 'DELETE', path: '/users/:id', access: 'Só ADMIN', use: 'Exclusão pelo administrador' },
+    { method: 'POST', path: '/auth/change-password', access: 'Qualquer perfil', use: 'Troca de senha no perfil' },
+    { method: 'DELETE', path: '/auth/delete-account', access: 'Qualquer perfil', use: 'Exclusão da própria conta' }
+  ],
+  // internal/repositories/sqlserver/users.go, DeleteUser (trecho).
+  deleteCode: [
+    's.db.Table("dbo.tb_users").Where("Id = ?", id).Updates(map[string]interface{}{',
+    '  "IsActive": false, "Name": " - ",',
+    '  "Email":        uuid.New().String() + "@deleted.local",',
+    '  "PasswordHash": uuid.New().String() + "@deleted.local",',
+    '})',
+    's.db_bkp.Table("dbo.Log_LGPD").Create(map[string]interface{}{"UserId": id})'
   ],
   // PR #6 (merge em 28/09/2025, 10 commits, 24 arquivos); reviews aprovados nos PRs #1, #2 e #11;
   // busca no GitHub: 19 PRs abertos e 7 revisados por alimkhodr na organização iNineBD.
