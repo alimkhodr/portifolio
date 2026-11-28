@@ -267,17 +267,19 @@ export const tgEs: TgCopy = {
         { name: 'Nuxt, Vue.js y TypeScript', use: 'desarrollo del frontend, incluidas las rutas de servidor de Nuxt.' },
         { name: 'nuxt-auth-utils', use: 'gestión de sesión y autenticación, incluido el inicio de sesión con cuenta Microsoft.' },
         { name: 'Chart.js', use: 'gráficos de los dashboards.' },
-        { name: 'Go', use: 'desarrollo de la API REST en el backend.' },
+        { name: 'Go', use: 'API REST con Gin, con autenticación por JWT.' },
         { name: 'Elasticsearch', use: 'indexación y búsqueda textual de los tickets, con analizador en portugués.' },
         { name: 'SQL Server', use: 'base de datos relacional, Data Warehouse y base LGPD del proyecto.' },
         { name: 'Python', use: 'ETL y modelos de Machine Learning para las predicciones.' },
         { name: 'Jira', use: 'gestión de los sprints y de las tareas del equipo.' }
       ],
-      contributions: 'Fui responsable de la autenticación y de la gestión de usuarios en el frontend, que sustentan los requisitos de seguridad y de LGPD del proyecto.',
+      contributions: 'Trabajé como desarrollador full stack, de la interfaz a la API en Go, en la autenticación, la gestión de usuarios y los requisitos de LGPD (consentimiento y eliminación de datos). También hice la primera versión de las pantallas de paneles y de búsqueda de tickets.',
       contributionItems: [
-        { title: 'Flujo de autenticación', text: 'Configuré el módulo nuxt-auth-utils e implementé inicio de sesión, cierre de sesión y sesión del usuario, incluidas las rutas de servidor de Nuxt (login, logout y user), el composable useAuth y los middlewares authenticated y admin.' },
-        { title: 'Inicio de sesión con cuenta Microsoft', text: 'Implementé el inicio de sesión con cuenta Microsoft: la ruta de servidor login/microsoft, el botón en la pantalla de login y una página de retorno que da feedback al usuario después de la autenticación.' },
-        { title: 'Gestión de usuarios y perfil', text: 'Creé la página de gestión de usuarios (listado, edición y eliminación, con modales de creación y eliminación) y la página de perfil, donde el usuario cambia la contraseña o elimina su propia cuenta, cumpliendo el derecho de eliminación de datos previsto en la LGPD.' }
+        { title: 'Paneles y búsqueda de tickets', text: 'Creé la primera versión de los paneles (gráficos por prioridad, etiqueta, categoría, departamento y canal) y de la búsqueda de tickets, con paginación, detalle y consulta 500 ms después de escribir (PR #6). En el back, las rutas de métricas y de búsqueda conectan esas pantallas al Data Warehouse y a Elasticsearch.' },
+        { title: 'Autenticación de punta a punta', text: 'En el front, nuxt-auth-utils, rutas de servidor de Nuxt (login, logout y user) con la sesión en una cookie cifrada y los middlewares authenticated y admin. En la API en Go, las rutas de autenticación, los tokens JWT (HS256, válidos por 1 hora) y el acceso por nivel: administrador, gestor y soporte.' },
+        { title: 'Inicio de sesión con cuenta Microsoft', text: 'En la API, las rutas /auth/microsoft/login y /auth/microsoft/callback; en el front, la ruta de servidor login/microsoft, el botón en la pantalla de login y la página de retorno con feedback al usuario.' },
+        { title: 'Consentimiento (LGPD)', text: 'Diseñé el flujo de consentimiento: término versionado con ítems obligatorios, aceptado en el primer acceso. La API rechaza la aceptación sin los ítems obligatorios, y un índice único filtrado permite una sola aceptación activa por usuario y término.' },
+        { title: 'Usuarios, perfil y eliminación', text: 'Gestión de usuarios (listado, edición y eliminación) y perfil con cambio de contraseña y eliminación de la propia cuenta. En la API, cada ruta respeta el nivel de acceso, y la eliminación anonimiza los datos y registra la cuenta en una base LGPD separada.' }
       ],
       coverAlt: 'Banner de VisionData',
       gallery: ['Modelado del Data Warehouse', 'Funcionamiento del login'],
@@ -289,9 +291,9 @@ export const tgEs: TgCopy = {
         { name: 'Elasticsearch', level: 'help' }
       ],
       softSkills: [
-        { name: 'Sentido de responsabilidad', where: 'Asumí la parte de seguridad y acceso, que era crítica para cumplir los requisitos de LGPD, y me aseguré de que las páginas restringidas quedaran protegidas por los middlewares.' },
+        { name: 'Sentido de responsabilidad', where: 'Asumí la parte de seguridad y acceso, que era crítica para cumplir los requisitos de LGPD, y me aseguré de que las páginas y las rutas restringidas quedaran protegidas.' },
         { name: 'Gestión del tiempo', where: 'Concilié el trabajo de tiempo completo con las entregas de los sprints, concentrando las tareas más grandes (login Microsoft y gestión de usuarios) en los períodos con más disponibilidad.' },
-        { name: 'Comunicación', where: 'Acordé con los equipos de backend y de ML los contratos de autenticación y los perfiles de acceso para que cada pantalla mostrara solo lo que el usuario podía ver.' }
+        { name: 'Comunicación', where: 'Acordé con los equipos de datos y de ML los contratos de la API y los perfiles de acceso, para que cada pantalla y cada ruta mostraran solo lo que el usuario podía ver.' }
       ]
     }
   }

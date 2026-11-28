@@ -267,17 +267,19 @@ export const tgEn: TgCopy = {
         { name: 'Nuxt, Vue.js and TypeScript', use: 'front-end development, including Nuxt server routes.' },
         { name: 'nuxt-auth-utils', use: 'session and authentication management, including Microsoft account login.' },
         { name: 'Chart.js', use: 'dashboard charts.' },
-        { name: 'Go', use: 'building the REST API on the back end.' },
+        { name: 'Go', use: 'REST API with Gin, with JWT authentication.' },
         { name: 'Elasticsearch', use: 'indexing and full-text search of tickets, with a Portuguese analyzer.' },
         { name: 'SQL Server', use: 'relational database, Data Warehouse and LGPD database of the project.' },
         { name: 'Python', use: 'ETL and Machine Learning models for the forecasts.' },
         { name: 'Jira', use: 'management of sprints and team tasks.' }
       ],
-      contributions: 'I was responsible for authentication and user management on the front end, which support the project\'s security and LGPD requirements.',
+      contributions: 'I worked as a full-stack developer, from the interface to the Go API, on authentication, user management and the LGPD requirements (consent and data erasure). I also built the first version of the dashboards and ticket search screens.',
       contributionItems: [
-        { title: 'Authentication flow', text: 'I configured the nuxt-auth-utils module and implemented login, logout and user session, including the Nuxt server routes (login, logout and user), the useAuth composable and the authenticated and admin middlewares.' },
-        { title: 'Microsoft account login', text: 'I implemented login with a Microsoft account: the login/microsoft server route, the button on the login screen and a callback page that gives the user feedback after authentication.' },
-        { title: 'User management and profile', text: 'I created the user management page (listing, editing and deletion, with create and delete modals) and the profile page, where users change their password or delete their own account, meeting the right to data erasure provided for in LGPD.' }
+        { title: 'Dashboards and ticket search', text: 'I built the first version of the dashboards (charts by priority, tag, category, department and channel) and of the ticket search, with pagination, details and a query 500 ms after typing stops (PR #6). On the back end, the metrics and search routes connect these screens to the Data Warehouse and Elasticsearch.' },
+        { title: 'End-to-end authentication', text: 'On the front end, nuxt-auth-utils, Nuxt server routes (login, logout and user) keeping the session in an encrypted cookie, and the authenticated and admin middlewares. In the Go API, the authentication routes, JWT tokens (HS256, valid for 1 hour) and access by level: admin, manager and support.' },
+        { title: 'Microsoft account login', text: 'In the API, the /auth/microsoft/login and /auth/microsoft/callback routes; on the front end, the login/microsoft server route, the button on the login screen and the callback page with user feedback.' },
+        { title: 'Consent (LGPD)', text: 'I designed the consent flow: a versioned term with mandatory items, accepted on first access. The API rejects consent without the mandatory items, and a filtered unique index allows only one active consent per user and term.' },
+        { title: 'Users, profile and erasure', text: 'User management (listing, editing and deletion) and a profile page to change the password or delete one\'s own account. In the API, each route checks the access level, and deletion anonymizes the data and logs the account in a separate LGPD database.' }
       ],
       coverAlt: 'VisionData banner',
       gallery: ['Data Warehouse model', 'How login works'],
@@ -289,9 +291,9 @@ export const tgEn: TgCopy = {
         { name: 'Elasticsearch', level: 'help' }
       ],
       softSkills: [
-        { name: 'Sense of responsibility', where: 'I took on the security and access part, which was critical to meet the LGPD requirements, and made sure the restricted pages were protected by the middlewares.' },
+        { name: 'Sense of responsibility', where: 'I took on the security and access part, which was critical to meet the LGPD requirements, and made sure the restricted pages and routes were protected.' },
         { name: 'Time management', where: 'I balanced full-time work with the sprint deliveries, concentrating the larger tasks (Microsoft login and user management) in the periods when I had more availability.' },
-        { name: 'Communication', where: 'I agreed with the back-end and ML teams on the authentication contracts and access roles so that each screen showed only what the user was allowed to see.' }
+        { name: 'Communication', where: 'I agreed with the data and ML teams on the API contracts and access roles, so that each screen and route showed only what the user was allowed to see.' }
       ]
     }
   }
